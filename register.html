@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register</title>
+
+<link rel="stylesheet" href="bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+}
+
+.modal-box {
+    background: #fff;
+    padding: 20px;
+    width: 300px;
+    text-align: center;
+    border-radius: 10px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+</style>
+</head>
+
+<body class="d-flex justify-content-center align-items-center vh-100 bg-light">
+
+<div class="card shadow p-4" style="width: 350px;">
+    <h3 class="text-center mb-3">Create Account</h3>
+
+    <input id="username" class="form-control mb-3" placeholder="Username">
+
+    <div style="position:relative;">
+        <input id="password" type="password" class="form-control mb-3" placeholder="Password">
+        <span onclick="togglePassword()" style="position:absolute;right:10px;top:35%;cursor:pointer;">
+            <i id="eyeIcon" class="fa fa-eye"></i>
+        </span>
+    </div>
+
+    <select id="role" class="form-control mb-3">
+        <option value="student">Student</option>
+        <option value="teacher">Teacher</option>
+        <option value="admin">Admin</option>
+    </select>
+
+    <button id="btn" class="btn btn-primary w-100" onclick="register()">Register</button>
+
+    <button class="btn btn-outline-secondary w-100 mt-2" onclick="location.href='index.html'">
+        Login
+    </button>
+</div>
+
+<!-- MODAL -->
+<div id="modal" class="modal">
+    <div class="modal-box">
+        <p id="msg"></p>
+        <button class="btn btn-primary w-100" onclick="closeModal()">OK</button>
+    </div>
+</div>
+
+<script>
+function togglePassword(){
+    let p = document.getElementById("password");
+    let i = document.getElementById("eyeIcon");
+
+    if(p.type === "password"){
+        p.type = "text";
+        i.classList.replace("fa-eye","fa-eye-slash");
+    }else{
+        p.type = "password";
+        i.classList.replace("fa-eye-slash","fa-eye");
+    }
+}
+
+function register(){
+    let u = document.getElementById("username").value.trim();
+    let p = document.getElementById("password").value.trim();
+    let r = document.getElementById("role").value;
+
+    if(!u || !p){
+        show("Fill all fields");
+        return;
+    }
+
+    fetch("register.php",{
+        method:"POST",
+        headers:{"Content-Type":"application/x-www-form-urlencoded"},
+        body:`username=${u}&password=${p}&role=${r}`
+    })
+    .then(res=>res.text())
+    .then(data=>{
+        show(data);
+    });
+}
+
+function show(msg){
+    document.getElementById("msg").innerText = msg;
+    document.getElementById("modal").style.display = "block";
+}
+
+function closeModal(){
+    document.getElementById("modal").style.display = "none";
+}
+</script>
+
+</body>
+</html>
